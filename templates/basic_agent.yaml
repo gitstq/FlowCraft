@@ -1,0 +1,49 @@
+{
+  "name": "basic_agent",
+  "description": "Simple input -> prompt -> LLM -> output workflow for basic AI agent interactions",
+  "version": "1.0.0",
+  "nodes": {
+    "user_input": {
+      "type": "input",
+      "config": {
+        "defaults": {
+          "query": "What is Artificial Intelligence?"
+        }
+      }
+    },
+    "build_prompt": {
+      "type": "prompt",
+      "config": {
+        "template": "You are a helpful AI assistant. Please answer the following question concisely:\n\n${query}",
+        "system_template": "You are a knowledgeable and helpful assistant."
+      }
+    },
+    "llm_call": {
+      "type": "llm_call",
+      "config": {
+        "model": "gpt-4",
+        "temperature": 0.7,
+        "max_tokens": 1024,
+        "mock_response": "Artificial Intelligence (AI) is the simulation of human intelligence processes by computer systems, including learning, reasoning, and self-correction."
+      }
+    },
+    "format_output": {
+      "type": "transform",
+      "config": {
+        "operations": []
+      }
+    },
+    "output": {
+      "type": "output",
+      "config": {
+        "format": "json"
+      }
+    }
+  },
+  "edges": [
+    {"from": "user_input", "to": "build_prompt"},
+    {"from": "build_prompt", "to": "llm_call"},
+    {"from": "llm_call", "to": "format_output"},
+    {"from": "format_output", "to": "output"}
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "name": "data_pipeline",
+  "description": "Data processing pipeline with filtering, transformation, sorting, and aggregation",
+  "version": "1.0.0",
+  "nodes": {
+    "input": {
+      "type": "input",
+      "config": {
+        "defaults": {
+          "items": [
+            {"name": "Alice", "age": 30, "role": "engineer", "score": 92},
+            {"name": "Bob", "age": 25, "role": "designer", "score": 78},
+            {"name": "Charlie", "age": 35, "role": "manager", "score": 88},
+            {"name": "Diana", "age": 28, "role": "engineer", "score": 95},
+            {"name": "Eve", "age": 32, "role": "analyst", "score": 85}
+          ]
+        }
+      }
+    },
+    "extract_items": {
+      "type": "code",
+      "config": {
+        "code": "result = input.get('data', {}).get('items', [])"
+      }
+    },
+    "filter_by_score": {
+      "type": "filter",
+      "config": {
+        "field": "score",
+        "operator": "gte",
+        "value": 85
+      }
+    },
+    "transform_data": {
+      "type": "transform",
+      "config": {
+        "operations": [
+          {"type": "uppercase", "key": "role"}
+        ]
+      }
+    },
+    "sort_by_score": {
+      "type": "transform",
+      "config": {
+        "operations": [
+          {"type": "sort", "key": "score", "reverse": true}
+        ]
+      }
+    },
+    "compute_stats": {
+      "type": "code",
+      "config": {
+        "code": "items = input.get('matched', [])\navg_score = sum(item.get('score', 0) for item in items) / len(items) if items else 0\nresult = {\n    'count': len(items),\n    'average_score': round(avg_score, 2),\n    'max_score': max((item.get('score', 0) for item in items), default=0),\n    'min_score': min((item.get('score', 0) for item in items), default=0)\n}"
+      }
+    },
+    "output": {
+      "type": "output",
+      "config": {
+        "format": "json"
+      }
+    }
+  },
+  "edges": [
+    {"from": "input", "to": "extract_items"},
+    {"from": "extract_items", "to": "filter_by_score"},
+    {"from": "filter_by_score", "to": "transform_data"},
+    {"from": "transform_data", "to": "sort_by_score"},
+    {"from": "sort_by_score", "to": "compute_stats"},
+    {"from": "compute_stats", "to": "output"}
+  ]
+}

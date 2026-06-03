@@ -1,0 +1,72 @@
+{
+  "name": "multi_agent",
+  "description": "Multi-agent collaboration workflow with researcher, analyst, and writer agents",
+  "version": "1.0.0",
+  "nodes": {
+    "input": {
+      "type": "input",
+      "config": {
+        "defaults": {
+          "task": "Write a brief report on recent AI trends",
+          "context": "Technology industry analysis"
+        }
+      }
+    },
+    "research_agent": {
+      "type": "llm_call",
+      "config": {
+        "model": "gpt-4",
+        "temperature": 0.5,
+        "max_tokens": 2048,
+        "mock_response": "[Researcher] Key findings: 1) LLMs are becoming more efficient. 2) Multi-agent systems are trending. 3) Edge AI deployment is growing."
+      }
+    },
+    "analyst_agent": {
+      "type": "llm_call",
+      "config": {
+        "model": "gpt-4",
+        "temperature": 0.3,
+        "max_tokens": 2048,
+        "mock_response": "[Analyst] Analysis: The trends indicate a shift towards decentralized AI systems with emphasis on efficiency and real-time processing capabilities."
+      }
+    },
+    "merge_findings": {
+      "type": "merge",
+      "config": {
+        "strategy": "deep_merge"
+      }
+    },
+    "writer_agent": {
+      "type": "llm_call",
+      "config": {
+        "model": "gpt-4",
+        "temperature": 0.7,
+        "max_tokens": 2048,
+        "mock_response": "[Writer] Report: AI Trends 2024 - A comprehensive analysis covering the latest developments in large language models, multi-agent architectures, and edge AI deployment strategies."
+      }
+    },
+    "review_agent": {
+      "type": "filter",
+      "config": {
+        "field": "status",
+        "operator": "eq",
+        "value": "approved"
+      }
+    },
+    "output": {
+      "type": "output",
+      "config": {
+        "format": "json"
+      }
+    }
+  },
+  "edges": [
+    {"from": "input", "to": "research_agent"},
+    {"from": "input", "to": "analyst_agent"},
+    {"from": "research_agent", "to": "merge_findings"},
+    {"from": "analyst_agent", "to": "merge_findings"},
+    {"from": "merge_findings", "to": "writer_agent"},
+    {"from": "writer_agent", "to": "review_agent"},
+    {"from": "review_agent", "to": "output"}
+  ]
+}

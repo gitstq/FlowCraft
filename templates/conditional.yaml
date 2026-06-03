@@ -1,0 +1,79 @@
+{
+  "name": "conditional",
+  "description": "Conditional branching workflow with multiple evaluation paths",
+  "version": "1.0.0",
+  "nodes": {
+    "input": {
+      "type": "input",
+      "config": {
+        "defaults": {
+          "score": 85,
+          "student_name": "Alice"
+        }
+      }
+    },
+    "evaluate_score": {
+      "type": "conditional",
+      "config": {
+        "branches": {
+          "excellent": "score >= 90",
+          "good": "score >= 70",
+          "passing": "score >= 50"
+        },
+        "default": "failing"
+      }
+    },
+    "excellent_handler": {
+      "type": "llm_call",
+      "config": {
+        "model": "gpt-4",
+        "mock_response": "Outstanding performance! Awarded with highest honors."
+      }
+    },
+    "good_handler": {
+      "type": "llm_call",
+      "config": {
+        "model": "gpt-4",
+        "mock_response": "Good performance. Keep up the great work!"
+      }
+    },
+    "passing_handler": {
+      "type": "llm_call",
+      "config": {
+        "model": "gpt-4",
+        "mock_response": "Passed. There is room for improvement."
+      }
+    },
+    "failing_handler": {
+      "type": "llm_call",
+      "config": {
+        "model": "gpt-4",
+        "mock_response": "Did not pass. Additional support recommended."
+      }
+    },
+    "format_result": {
+      "type": "transform",
+      "config": {
+        "operations": []
+      }
+    },
+    "output": {
+      "type": "output",
+      "config": {
+        "format": "json"
+      }
+    }
+  },
+  "edges": [
+    {"from": "input", "to": "evaluate_score"},
+    {"from": "evaluate_score", "to": "excellent_handler"},
+    {"from": "evaluate_score", "to": "good_handler"},
+    {"from": "evaluate_score", "to": "passing_handler"},
+    {"from": "evaluate_score", "to": "failing_handler"},
+    {"from": "excellent_handler", "to": "format_result"},
+    {"from": "good_handler", "to": "format_result"},
+    {"from": "passing_handler", "to": "format_result"},
+    {"from": "failing_handler", "to": "format_result"},
+    {"from": "format_result", "to": "output"}
+  ]
+}
